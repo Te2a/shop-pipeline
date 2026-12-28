@@ -1,0 +1,87 @@
+import csv
+import random
+from datetime import date, timedelta
+
+# Products
+currencies = ["USD", "PLN", "EUR"]
+products = {
+    "toys": ["Teddy Bear", "Doll"],
+    "books": ["Hunger Games", "Maly Ksiaze", "Quo Vadis", "Kamienie na Szaniec"],
+    "games": ["Fortnite", "Chess", "Rocket League", "Roblox"], # Free games as well just for convenience
+    "food": ["chips", "chocolate", "bread"],
+    "electronics": ["Laundry Machine", "Pixel 9", "Iphone 19", "Dualshock 4", "Charger"],
+    "furniture": ["bed", "wardrobe", "desk"]
+}
+
+all_products = []
+
+for category, items in products.items():
+    for name in items:
+        all_products.append((category, name))
+
+# Customers
+names = ["Anna", "Dawid", "Ewa", "Maciej", "Karol", "Piotr", "Andrzej", "Tomasz", "Ignacy"]
+cities = ["Gdansk", "Poznan", "Warsaw", "Cracow", "Katowice"]
+segments = ["new", "regular", "VIP"]
+
+class Product:
+    def __init__(self, category, name, price, currency):
+        self.category = category
+        self.name = name
+        self.price = price
+        self.currency = currency
+
+    def price_with_tax(self, rate):
+        return self.price + self.price * (rate/100)
+
+class Customer:
+    def __init__(self, name, city, segment):
+        self.name = name
+        self.city = city
+        self.segment = segment
+
+    def describe(self):
+        return f"{self.name}: \n City: {self.city} \n Segment: {self.segment}"
+
+class Order:
+    def __init__(self, customer, product, quantity):
+        self.customer = customer
+        self.product = product
+        self.quantity = quantity
+
+    def get_cost(self):
+        return self.product.price * self.quantity
+
+picked_products = random.sample(all_products, 10)
+
+with open("products.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["id", "category", "name", "price", "currency"])
+    for i, (category, name) in enumerate(picked_products, start=1):
+        writer.writerow([i, category, name, random.randint(10, 200), random.choice(currencies)])
+
+
+with open("customers.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["id", "name", "city", "segment"])
+    for i in range(1, 21):
+        writer.writerow([i, random.choice(names), random.choice(cities), random.choice(segments)])
+
+with open("orders.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["id", "customer_id", "product_id", "quantity", "date"])
+
+    with open("customers.csv", "r", newline="", encoding="utf-8") as csvfile:
+        customer_rows = list(csv.DictReader(csvfile))
+
+    with open("products.csv", "r", newline="", encoding="utf-8") as csvfile:
+        rows = list(csv.DictReader(csvfile))
+    
+    for i in range(1, 201):
+        start_date = date(2026, 1, 1)
+        order_date = start_date + timedelta(days=random.randint(0, 364))
+
+        customer_id = random.randint(1, len(rows))
+        product_id = random.randint(1, len(rows))
+
+        writer.writerow([i, customer_id, product_id, random.randint(1, 5), order_date])
