@@ -39,3 +39,14 @@ for row in cur.execute("""
     ON customers.id = orders.customer_id
 """):
     print(row)
+
+for row in cur.execute("""
+    SELECT products.id, products.category, products.name, SUM(orders.quantity),
+        RANK() OVER (ORDER BY SUM(orders.quantity) DESC) AS place
+    FROM products
+    LEFT JOIN orders
+    ON orders.product_id = products.id
+    GROUP BY products.id
+    ORDER BY place ASC
+"""):
+    print(row)
