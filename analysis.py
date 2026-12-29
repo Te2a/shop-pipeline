@@ -1,0 +1,33 @@
+import sqlite3
+
+conn = sqlite3.connect("shop.db")
+cur = conn.cursor()
+
+for row in cur.execute("""
+    SELECT customers.id, customers.name, COUNT(*) AS order_count
+    FROM orders
+    JOIN customers
+    ON customers.id = orders.customer_id
+    GROUP BY customers.id
+    ORDER BY order_count DESC
+"""):
+    print(row)
+
+for row in cur.execute("""
+    SELECT products.category, SUM(orders.quantity) AS quantity_sold
+    FROM orders
+    JOIN products
+    ON products.id = orders.product_id
+    GROUP BY products.category
+    ORDER BY quantity_sold DESC
+"""):
+    print(row)
+
+for row in cur.execute("""
+    SELECT products.currency, SUM(products.price * orders.quantity) AS revenue
+    FROM orders
+    JOIN products
+    ON products.id = orders.product_id
+    GROUP BY products.currency
+"""):
+    print(row)
