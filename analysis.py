@@ -31,3 +31,11 @@ for row in cur.execute("""
     GROUP BY products.currency
 """):
     print(row)
+
+for row in cur.execute("""
+    SELECT customer_id, date, quantity, SUM(quantity) OVER (PARTITION BY customer_id ORDER BY date, orders.id) AS running_total
+    FROM customers
+    LEFT JOIN orders
+    ON customers.id = orders.customer_id
+"""):
+    print(row)
