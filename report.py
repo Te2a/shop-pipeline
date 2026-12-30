@@ -16,7 +16,10 @@ df = df.merge(customers, left_on="customer_id", right_on="id")
 print(df.head())
 
 summary = df.groupby(["category", "currency"])["total"].sum().reset_index()
+pivot = summary.pivot_table(index="category", columns="currency", values="total", aggfunc="sum").reset_index()
+
 
 with pd.ExcelWriter("report.xlsx") as writer:
     df.to_excel(writer, sheet_name="All", index=False)
     summary.to_excel(writer, sheet_name="Summary", index=False)
+    pivot.to_excel(writer, sheet_name="Pivot", index=False)
